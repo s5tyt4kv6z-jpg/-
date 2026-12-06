@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-Pro — Насколько ты готов к победе?</title>
+<style>
+:root{--bg:#0b0d12;--card:#141824;--line:#232a3d;--text:#f2f4f8;--muted:#8d97ad;--a:#3df2ff;--b:#ff7a2f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(600px 400px at 15% 10%,rgba(61,242,255,.14),transparent 60%),radial-gradient(500px 400px at 90% 85%,rgba(255,122,47,.14),transparent 60%);z-index:-1}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 6vw}
+.logo{font-weight:800;letter-spacing:.18em;font-size:18px}
+.logo span{color:var(--a)}
+.tag{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+main{max-width:760px;margin:0 auto;padding:4vh 6vw 8vh}
+.screen{display:none;animation:in .5s ease}
+.screen.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(38px,8vw,72px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin-bottom:22px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.lead{color:var(--muted);font-size:18px;line-height:1.6;max-width:540px;margin-bottom:34px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:#05070b;background:linear-gradient(90deg,var(--a),#7affc8);padding:18px 34px;border-radius:14px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(61,242,255,.28)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{box-shadow:none;border-color:var(--a)}
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .4s}
+.count{font-size:13px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:26px}
+h2{font-size:clamp(26px,5vw,38px);line-height:1.2;letter-spacing:-.02em;margin-bottom:28px}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:17px;padding:20px 22px;border-radius:16px;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--a);transform:translateX(6px);background:#171d2d}
+.score{font-size:13px;color:var(--a);letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;margin:26px 0}
+.result-card h3{font-size:26px;margin-bottom:8px}
+.result-card p{color:var(--muted);line-height:1.6}
+.bar{display:flex;align-items:center;gap:14px;margin:20px 0 4px}
+.bar b{font-size:42px;letter-spacing:-.03em}
+.bar .track{flex:1;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));width:0;transition:width 1s}
+.promo{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border:1.5px dashed var(--b);border-radius:18px;padding:18px 22px;margin:22px 0}
+.promo small{color:var(--muted);display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.promo code{font-size:28px;font-weight:800;letter-spacing:.12em;color:var(--b)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+</style>
+</head>
+<body>
+<header><div class="logo">X<span>—</span>PRO</div><div class="tag">Sound Lab</div></header>
+<main>
+
+<section class="screen active" id="start">
+  <h1>Насколько ты<br>готов к <em>победе?</em></h1>
+  <p class="lead">Пять вопросов о том, как ты играешь и слышишь игру. В конце получишь персональную рекомендацию гарнитуры и промокод.</p>
+  <div class="meta"><span class="chip">5 вопросов</span><span class="chip">~2 минуты</span><span class="chip">Промокод в конце</span></div>
+  <button class="btn" onclick="startQuiz()">Начать тест</button>
+</section>
+
+<section class="screen" id="quiz">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="count" id="count"></div>
+  <h2 id="question"></h2>
+  <div class="opts" id="opts"></div>
+</section>
+
+<section class="screen" id="result">
+  <div class="score" id="rScore"></div>
+  <h1 id="rTitle"></h1>
+  <div class="bar"><b id="rPct">0%</b><div class="track"><i id="rTrack"></i></div></div>
+  <div class="result-card">
+    <h3 id="rModel"></h3>
+    <p id="rText"></p>
+  </div>
+  <div class="promo"><div><small>Твой промокод — скидка 10%</small><code id="code">SOUND10</code></div><button class="btn ghost" onclick="copyCode()" id="copyBtn">Скопировать</button></div>
+  <div class="actions">
+    <button class="btn" onclick="alert('Здесь будет ссылка на страницу выбора гарнитуры X-Pro')">Выбрать свою гарнитуру</button>
+    <button class="btn ghost" onclick="share()">Поделиться результатом</button>
+    <button class="btn ghost" onclick="startQuiz()">Пройти заново</button>
+  </div>
+</section>
+
+</main>
+<footer>X-Pro · Слышать раньше. Действовать точнее.</footer>
+
+<script>
+const Q=[
+ {q:"Как часто ты играешь в командные игры?",o:[["Почти каждый день",3],["Несколько раз в неделю",2],["Изредка, по настроению",1]]},
+ {q:"Что для тебя важнее в гарнитуре?",o:[["Точность звука",3],["Комфорт",2],["Громкость",1]]},
+ {q:"Замечаешь ли ты шаги противника по звуку?",o:[["Да, почти всегда",3],["Иногда",2],["Пока нет",1]]},
+ {q:"Играешь ли ты в наушниках дольше трёх часов?",o:[["Да, регулярно",3],["Бывает",2],["Нет, обычно меньше",1]]},
+ {q:"Что чаще всего мешает тебе побеждать?",o:[["Не слышу детали и позиции",1],["Усталость и дискомфорт",2],["Хочу выжать максимум из техники",3]]}
+];
+const R=[
+ {min:12,title:"Ты готов к профессиональному звуку",model:"X-Pro",text:"Ты играешь часто и внимательно слушаешь игру. Тебе подойдёт флагманская гарнитура: максимально точный звук, мягкие амбушюры и комфорт на долгих сессиях."},
+ {min:8,title:"Тебе нужен более точный звук",model:"X-Pro Lite",text:"Ты уже играешь всерьёз, но звук пока не раскрывает всех деталей. X-Pro Lite даст чёткое направление шагов и лёгкую посадку для долгих матчей."},
+ {min:0,title:"Начни с базовой гарнитуры",model:"X-Pro Start",text:"Ты только набираешь темп. X-Pro Start — удобная гарнитура с чистым звуком, чтобы уверенно сделать первый шаг к командной игре."}
+];
+let i=0,score=0;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function startQuiz(){i=0;score=0;show('quiz');render()}
+function render(){
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('count').textContent='Вопрос '+(i+1)+' из '+Q.length;
+  $('question').textContent=Q[i].q;
+  $('opts').innerHTML='';
+  Q[i].o.forEach(([t,s])=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{score+=s;i++;i<Q.length?render():finish()};$('opts').appendChild(b)});
+}
+function finish(){
+  const r=R.find(x=>score>=x.min);
+  const pct=Math.round((score-5)/10*100);
+  $('rScore').textContent='Результат · '+score+' из 15 баллов';
+  $('rTitle').textContent=r.title;
+  $('rModel').textContent='Рекомендуем: '+r.model;
+  $('rText').textContent=r.text;
+  show('result');
+  $('rPct').textContent=pct+'%';
+  setTimeout(()=>{$('rTrack').style.width=pct+'%'},100);
+}
+function copyCode(){navigator.clipboard&&navigator.clipboard.writeText('SOUND10');$('copyBtn').textContent='Скопировано ✓';setTimeout(()=>$('copyBtn').textContent='Скопировать',1800)}
+function share(){const t='Мой результат в тесте X-Pro: '+$('rTitle').textContent+'. Проверь, насколько ты готов к победе!';navigator.share?navigator.share({title:'X-Pro',text:t,url:location.href}):alert(t)}
+</script>
+</body>
+</html>
